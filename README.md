@@ -70,7 +70,7 @@ x, y = view.point(13)       # the model said "click 13"
 From the shell:
 
 ```bash
-uia-compact dump --title "Excel" > excel.json     # Windows
+uia-compact dump --title "Excel" -o excel.json   # Windows
 uia-compact show excel.json
 uia-compact stats excel.json explorer.json        # size table like the one above
 ```

@@ -54,3 +54,12 @@ def test_fixture_shrinks_a_lot():
     c = compact(FIX)
     assert len(c.text) < len(naive(FIX)) * 0.05
     assert '"닫기"' in c.text and '"검색"' in c.text and "… " in c.text
+
+
+def test_load_reads_utf16_and_bom(tmp_path):
+    from uia_compact.__main__ import _load
+    tree = {"role": "Window", "name": "메모장", "rect": [0, 0, 100, 100]}
+    for enc in ("utf-16", "utf-8-sig", "utf-8"):
+        p = tmp_path / f"t-{enc}.json"
+        p.write_text(json.dumps(tree, ensure_ascii=False), encoding=enc)
+        assert _load(str(p))["name"] == "메모장"

@@ -10,7 +10,6 @@ enabled, offscreen, value, children.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any
 
 INTERACTIVE = {
     "Button", "SplitButton", "CheckBox", "RadioButton", "ComboBox", "Edit", "Hyperlink",

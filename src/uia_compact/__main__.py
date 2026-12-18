@@ -1,4 +1,4 @@
-"""python -m uia_compact dump [--title Notepad] > tree.json
+"""python -m uia_compact dump [--title Notepad] -o tree.json
 python -m uia_compact show tree.json
 python -m uia_compact stats tree.json [more.json ...]"""
 
@@ -16,17 +16,30 @@ def approx_tokens(s: str) -> int:
     return max(1, round(len(s) / 4))
 
 
+def _load(path: str) -> dict:
+    # utf-8-sig also reads files saved with a BOM; fall back to UTF-16 from PowerShell's '>'.
+    raw = open(path, "rb").read()
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return json.loads(raw.decode("utf-16"))
+    return json.loads(raw.decode("utf-8-sig"))
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="uia-compact")
     sub = p.add_subparsers(dest="cmd", required=True)
     d = sub.add_parser("dump", help="write the foreground (or --title) window tree as JSON (Windows)")
     d.add_argument("--title")
     d.add_argument("--delay", type=float, default=3.0, help="seconds to switch to the window first")
+    d.add_argument("-o", "--out", help="write UTF-8 JSON here. Safer than '>' in PowerShell, which writes UTF-16")
     s = sub.add_parser("show", help="print the compact view of a JSON tree")
     s.add_argument("file")
     st = sub.add_parser("stats", help="size of naive dump, JSON and compact view")
     st.add_argument("files", nargs="+")
     a = p.parse_args(argv)
+    # Windows consoles default to cp949/cp1252 and choke on app names with Korean or emoji.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
     if a.cmd == "dump":
         import time
@@ -35,11 +48,17 @@ def main(argv: list[str] | None = None) -> int:
         if not a.title:
             time.sleep(a.delay)
         win = find_window(a.title) if a.title else None
-        json.dump(tree(win), sys.stdout, ensure_ascii=False)
+        data = tree(win)
+        if a.out:
+            with open(a.out, "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False)
+            print(f"wrote {a.out}", file=sys.stderr)
+        else:
+            json.dump(data, sys.stdout, ensure_ascii=False)
         return 0
 
     if a.cmd == "show":
-        c = compact(json.load(open(a.file, encoding="utf-8")))
+        c = compact(_load(a.file))
         print(c.text)
         print(f"\n{c.kept}/{c.total} nodes, {len(c.targets)} clickable", file=sys.stderr)
         return 0
@@ -47,7 +66,7 @@ def main(argv: list[str] | None = None) -> int:
     print("| file | nodes | naive dump | JSON | compact | kept |")
     print("|---|---|---|---|---|---|")
     for f in a.files:
-        t = json.load(open(f, encoding="utf-8"))
+        t = _load(f)
         c = compact(t)
         n, j, k = approx_tokens(naive(t)), approx_tokens(json.dumps(t, ensure_ascii=False)), approx_tokens(c.text)
         print(f"| {f} | {c.total} | {n:,} | {j:,} | {k:,} | {k / n:.1%} |")
