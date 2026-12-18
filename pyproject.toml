@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "uia-compact"
+version = "0.1.0"
+description = "Shrink a Windows UI Automation tree into a short numbered list an LLM can act on."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "Minjae Kim" }]
+keywords = ["computer-use", "ui-automation", "windows", "llm", "agents", "accessibility"]
+dependencies = []
+
+[project.optional-dependencies]
+windows = ["uiautomation>=2.0; sys_platform == 'win32'"]
+dev = ["pytest>=7"]
+
+[project.scripts]
+uia-compact = "uia_compact.__main__:main"
+
+[project.urls]
+Homepage = "https://github.com/MinjaeKIM753/uia-compact"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]

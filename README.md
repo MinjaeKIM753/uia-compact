@@ -1,0 +1,88 @@
+# uia-compact
+
+<p align="center">
+  <img src="header.png" alt="uia-compact" width="640">
+</p>
+
+<p align="center">You hand it a Windows window. It hands back a short numbered list of what is on screen, and the click point for each number.</p>
+
+## What it is
+
+| You bring | You get back |
+|---|---|
+| A window (or the one in front) | A few dozen lines of text the model can read |
+| | `[n]` on every control the model can use |
+| | `point(n)`: the screen point to click for `[n]` |
+
+The compaction itself is plain Python and runs anywhere. Reading a live window needs Windows and [`uiautomation`](https://github.com/yinkaisheng/Python-UIAutomation-for-Windows).
+
+## Why it matters
+
+Computer-use agents either send a screenshot (and guess pixels) or dump the accessibility tree (and pay for thousands of tokens of empty panes). Most of that tree is wrappers, icons and labels that repeat their parent.
+
+![Same window, two ways to show it](before-after.png)
+
+| | Lines | Tokens (≈ chars / 4) |
+|---|---|---|
+| naive dump, every node and property | 928 | 28,396 |
+| the same tree as JSON | | 34,523 |
+| uia-compact | 45 | 420 |
+
+These numbers come from a synthetic tree shaped like File Explorer ([`fixtures/`](fixtures)), not a real capture. Real captures from Explorer, Excel and a browser go in `fixtures/real/` next.
+
+## What it drops, and what it keeps
+
+| | |
+|---|---|
+| Unnamed Pane / Group / Custom | removed, children move up |
+| Icons, separators, scrollbars | removed |
+| A Text or Edit child that repeats its parent's name | removed |
+| Offscreen, zero-size, outside the window | removed |
+| Row cells (name, date, type, size) | folded into one line per row |
+| Lists past 12 items | first 12, then `… 13 more items` |
+| Disabled controls | shown with `(off)`, no number |
+| Edit and combo values | shown as `= "..."` |
+
+## The limits
+
+| | |
+|---|---|
+| Apps that draw their own UI (games, some Electron and Qt apps) | UIA sees one big pane. Use a screenshot there |
+| Cut lists | the model cannot click item 20 if only 12 are shown. Scroll, or raise `max_items` |
+| Token count | estimated from characters. Korean text runs heavier per character |
+| Live capture | written against `uiautomation` 2.x. Not yet run on a real machine for this release |
+
+## Install and run
+
+```bash
+pip install "uia-compact[windows] @ git+https://github.com/MinjaeKIM753/uia-compact"
+```
+
+```python
+from uia_compact import compact
+from uia_compact.extract import tree, find_window
+
+view = compact(tree(find_window("파일 탐색기")))
+print(view.text)            # send this to the model
+x, y = view.point(13)       # the model said "click 13"
+```
+
+From the shell:
+
+```bash
+uia-compact dump --title "Excel" > excel.json     # Windows
+uia-compact show excel.json
+uia-compact stats excel.json explorer.json        # size table like the one above
+```
+
+## Next
+
+- [ ] real captures from 5 common apps and a stats table from them
+- [ ] click accuracy: same task, screenshot vs compact list, on a few models
+- [ ] keep the previous view and send only what changed
+
+## 한국어
+
+Windows UI Automation 트리에서 빈 래퍼, 아이콘, 중복 라벨을 걷어내고 짧은 번호 목록으로 바꿉니다. 모델이 번호를 말하면 클릭할 좌표를 돌려줍니다. Computer Use에 넣는 토큰을 줄이려고 만들었습니다. 위 수치는 합성 트리 기준이고, 실제 앱 캡처 수치는 다음에 추가합니다.
+
+MIT.
