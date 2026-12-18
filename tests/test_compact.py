@@ -53,7 +53,7 @@ def test_edit_value_is_shown():
 def test_fixture_shrinks_a_lot():
     c = compact(FIX)
     assert len(c.text) < len(naive(FIX)) * 0.05
-    assert '"닫기"' in c.text and '"검색"' in c.text and "… " in c.text
+    assert '"Close"' in c.text and '"Search"' in c.text and "… " in c.text
 
 
 def test_load_reads_utf16_and_bom(tmp_path):

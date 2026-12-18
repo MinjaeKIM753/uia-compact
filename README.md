@@ -24,9 +24,9 @@ Computer-use agents either send a screenshot (and guess pixels) or dump the acce
 
 | | Lines | Tokens (≈ chars / 4) |
 |---|---|---|
-| naive dump, every node and property | 928 | 28,396 |
-| the same tree as JSON | | 34,523 |
-| uia-compact | 45 | 420 |
+| naive dump, every node and property | 928 | 28,614 |
+| the same tree as JSON | | 34,741 |
+| uia-compact | 45 | 464 |
 
 These numbers come from a synthetic tree shaped like File Explorer ([`fixtures/`](fixtures)), not a real capture. Real captures from Explorer, Excel and a browser go in `fixtures/real/` next.
 
@@ -62,7 +62,7 @@ pip install "uia-compact[windows] @ git+https://github.com/MinjaeKIM753/uia-comp
 from uia_compact import compact
 from uia_compact.extract import tree, find_window
 
-view = compact(tree(find_window("파일 탐색기")))
+view = compact(tree(find_window("File Explorer")))
 print(view.text)            # send this to the model
 x, y = view.point(13)       # the model said "click 13"
 ```
@@ -80,9 +80,5 @@ uia-compact stats excel.json explorer.json        # size table like the one abov
 - [ ] real captures from 5 common apps and a stats table from them
 - [ ] click accuracy: same task, screenshot vs compact list, on a few models
 - [ ] keep the previous view and send only what changed
-
-## 한국어
-
-Windows UI Automation 트리에서 빈 래퍼, 아이콘, 중복 라벨을 걷어내고 짧은 번호 목록으로 바꿉니다. 모델이 번호를 말하면 클릭할 좌표를 돌려줍니다. Computer Use에 넣는 토큰을 줄이려고 만들었습니다. 위 수치는 합성 트리 기준이고, 실제 앱 캡처 수치는 다음에 추가합니다.
 
 MIT.
