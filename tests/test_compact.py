@@ -4,6 +4,7 @@ from pathlib import Path
 from uia_compact import Options, compact, naive
 
 FIX = json.loads((Path(__file__).parents[1] / "fixtures" / "explorer_synthetic.json").read_text(encoding="utf-8"))
+CALC = json.loads((Path(__file__).parents[1] / "fixtures" / "calculator_real.json").read_text(encoding="utf-8"))
 
 
 def n(role, name="", rect=(0, 0, 100, 100), children=(), **kw):
@@ -54,6 +55,16 @@ def test_fixture_shrinks_a_lot():
     c = compact(FIX)
     assert len(c.text) < len(naive(FIX)) * 0.05
     assert '"Close"' in c.text and '"Search"' in c.text and "… " in c.text
+
+
+def test_real_calculator_capture_shrinks_and_keeps_buttons():
+    # A real Windows Calculator capture (no personal data). Compaction should keep
+    # the real actionable controls and cut the tree to a fraction of the naive dump.
+    c = compact(CALC)
+    assert len(c.text) < len(naive(CALC)) * 0.2          # ~12% of naive
+    for label in ('"더하기"', '"일치"', '"공"', '"백스페이스"'):
+        assert label in c.text
+    assert len(c.targets) >= 20                           # the keypad is clickable
 
 
 def test_load_reads_utf16_and_bom(tmp_path):

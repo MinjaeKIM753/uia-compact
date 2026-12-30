@@ -22,13 +22,14 @@ Computer-use agents either send a screenshot (and guess pixels) or dump the acce
 
 ![Same window, two ways to show it](before-after.png)
 
-| | Lines | Tokens (≈ chars / 4) |
-|---|---|---|
-| naive dump, every node and property | 928 | 28,614 |
-| the same tree as JSON | | 34,741 |
-| uia-compact | 45 | 464 |
+A real Windows Calculator capture ([`fixtures/calculator_real.json`](fixtures/calculator_real.json), 89 nodes):
 
-These numbers come from a synthetic tree shaped like File Explorer ([`fixtures/`](fixtures)), not a real capture. Real captures from Explorer, Excel and a browser go in `fixtures/real/` next.
+| | Tokens (≈ chars / 4) |
+|---|---|
+| naive dump, every node and property | 2,764 |
+| uia-compact | 338 |
+
+That is **12%** of the naive dump, and the compact view still lists every button an agent can click. A real File Explorer window (260 nodes) comes out at 19% the same way. Reproduce with `uia-compact stats fixtures/calculator_real.json`.
 
 ## What it drops, and what it keeps
 
