@@ -84,7 +84,7 @@ def test_list_subcommand_parses_and_needs_windows():
     with pytest.raises((RuntimeError, SystemExit)) as e:
         main(["list"])
     # a RuntimeError means it reached the Windows-only extractor (expected off-Win);
-    # SystemExit(2) would mean argparse rejected the subcommand — that must not happen.
+    # SystemExit(2) would mean argparse rejected the subcommand. That must not happen.
     if isinstance(e.value, SystemExit):
         assert e.value.code != 2
 
