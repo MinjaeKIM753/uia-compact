@@ -1,7 +1,7 @@
 # uia-compact
 
 <p align="center">
-  <img src="header.png" alt="uia-compact" width="640">
+  <img src="header.png" alt="uia-compact: turns a Windows window into a short numbered list an AI agent can click. Calculator goes from 2,764 tokens to 338." width="820">
 </p>
 
 <p align="center">You hand it a Windows window. It hands back a short numbered list of what is on screen, and the click point for each number.</p>
