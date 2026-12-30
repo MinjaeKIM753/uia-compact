@@ -59,3 +59,29 @@ def find_window(title_part: str) -> Any:
         if title_part.lower() in (w.Name or "").lower():
             return w
     raise LookupError(f"no top-level window with '{title_part}' in its title")
+
+
+def list_windows(include_offscreen: bool = False) -> list[dict]:
+    """Top-level windows that have a title. Windows only.
+
+    File Explorer titles itself by the open folder (e.g. "다운로드"), not
+    "파일 탐색기", so this is how you find the title to pass to `--title`.
+    """
+    auto = _require()
+    out = []
+    for w in auto.GetRootControl().GetChildren():
+        name = (w.Name or "").strip()
+        if not name:
+            continue
+        offscreen = bool(w.IsOffscreen)
+        if offscreen and not include_offscreen:
+            continue
+        r = w.BoundingRectangle
+        out.append({
+            "title": name,
+            "cls": w.ClassName or "",
+            "role": w.ControlTypeName.replace("Control", ""),
+            "rect": [r.left, r.top, r.right, r.bottom],
+            "offscreen": offscreen,
+        })
+    return out

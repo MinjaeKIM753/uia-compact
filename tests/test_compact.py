@@ -63,3 +63,23 @@ def test_load_reads_utf16_and_bom(tmp_path):
         p = tmp_path / f"t-{enc}.json"
         p.write_text(json.dumps(tree, ensure_ascii=False), encoding=enc)
         assert _load(str(p))["name"] == "메모장"
+
+
+def test_list_subcommand_parses_and_needs_windows():
+    # `list` is a real subcommand (not an argparse error), and off Windows it
+    # fails the same friendly way `dump` does rather than being unknown.
+    import pytest
+    from uia_compact.__main__ import main
+    with pytest.raises((RuntimeError, SystemExit)) as e:
+        main(["list"])
+    # a RuntimeError means it reached the Windows-only extractor (expected off-Win);
+    # SystemExit(2) would mean argparse rejected the subcommand — that must not happen.
+    if isinstance(e.value, SystemExit):
+        assert e.value.code != 2
+
+
+def test_list_all_flag_parses():
+    import pytest
+    from uia_compact.__main__ import main
+    with pytest.raises((RuntimeError, SystemExit)):
+        main(["list", "--all"])

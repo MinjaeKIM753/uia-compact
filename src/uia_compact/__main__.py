@@ -1,4 +1,5 @@
-"""python -m uia_compact dump [--title Notepad] -o tree.json
+"""python -m uia_compact list
+python -m uia_compact dump [--title Notepad] -o tree.json
 python -m uia_compact show tree.json
 python -m uia_compact stats tree.json [more.json ...]"""
 
@@ -27,6 +28,8 @@ def _load(path: str) -> dict:
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="uia-compact")
     sub = p.add_subparsers(dest="cmd", required=True)
+    lw = sub.add_parser("list", help="list open top-level window titles, to pick a --title (Windows)")
+    lw.add_argument("--all", action="store_true", help="include off-screen windows too")
     d = sub.add_parser("dump", help="write the foreground (or --title) window tree as JSON (Windows)")
     d.add_argument("--title")
     d.add_argument("--delay", type=float, default=3.0, help="seconds to switch to the window first")
@@ -40,6 +43,20 @@ def main(argv: list[str] | None = None) -> int:
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
+
+    if a.cmd == "list":
+        from .extract import list_windows
+        wins = list_windows(include_offscreen=a.all)
+        if not wins:
+            print("no titled top-level windows found", file=sys.stderr)
+            return 1
+        print("| title | class | role |")
+        print("|---|---|---|")
+        for w in wins:
+            print(f"| {w['title']} | {w['cls']} | {w['role']} |")
+        print(f"\n{len(wins)} windows. Copy a title into: uia-compact dump --title \"...\"",
+              file=sys.stderr)
+        return 0
 
     if a.cmd == "dump":
         import time

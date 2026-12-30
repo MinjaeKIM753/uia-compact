@@ -70,10 +70,15 @@ x, y = view.point(13)       # the model said "click 13"
 From the shell:
 
 ```bash
-uia-compact dump --title "Excel" -o excel.json   # Windows
+uia-compact list                                  # Windows: open window titles, to pick one
+uia-compact dump --title "Excel" -o excel.json    # Windows
 uia-compact show excel.json
 uia-compact stats excel.json explorer.json        # size table like the one above
 ```
+
+`--title` matches on the window's title, and a window is titled by its content,
+not its app: File Explorer shows the open folder's name (e.g. `Downloads`), not
+"File Explorer". Run `uia-compact list` first to see the titles you can pass.
 
 ## Next
 
